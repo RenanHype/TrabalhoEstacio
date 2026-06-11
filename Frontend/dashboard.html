@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Financeiro Pessoal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">💰 Financeiro</div>
+    <ul>
+      <li><a href="#" onclick="mostrarSecao('dashboard')" class="ativo">📊 Dashboard</a></li>
+      <li><a href="#" onclick="mostrarSecao('receitas')">💵 Receitas</a></li>
+      <li><a href="#" onclick="mostrarSecao('gastos')">💸 Gastos</a></li>
+      <li><a href="#" onclick="mostrarSecao('cartao')">💳 Cartão</a></li>
+      <li><a href="#" onclick="mostrarSecao('investimentos')">📈 Investimentos</a></li>
+      <li><a href="#" onclick="mostrarSecao('metas')">🎯 Metas</a></li>
+      <li><a href="#" onclick="mostrarSecao('resumo')">📅 Resumo Anual</a></li>
+    </ul>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </nav>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="conteudo">
+    <header class="topo">
+      <h2 id="titulo-secao">Dashboard</h2>
+      <span id="nome-usuario"></span>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="sec-dashboard" class="secao ativa">
+      <div class="filtros">
+        <select id="filtro-mes">
+          <option value="0">Todos os meses</option>
+          <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+          <option value="3">Março</option><option value="4">Abril</option>
+          <option value="5">Maio</option><option value="6">Junho</option>
+          <option value="7">Julho</option><option value="8">Agosto</option>
+          <option value="9">Setembro</option><option value="10">Outubro</option>
+          <option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+        <select id="filtro-ano">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+        </select>
+        <button onclick="carregarDashboard()">Atualizar</button>
+      </div>
+
+      <div class="cards">
+        <div class="card verde">
+          <span>Receita Total</span>
+          <strong id="d-receita">R$ 0,00</strong>
+        </div>
+        <div class="card vermelho">
+          <span>Despesas Totais</span>
+          <strong id="d-despesas">R$ 0,00</strong>
+        </div>
+        <div class="card azul">
+          <span>Investimentos</span>
+          <strong id="d-investimentos">R$ 0,00</strong>
+        </div>
+        <div class="card roxo">
+          <span>Saldo Final</span>
+          <strong id="d-saldo">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="tabela-container">
+        <h3>Gastos por Categoria</h3>
+        <table>
+          <thead><tr><th>Categoria</th><th>Total</th></tr></thead>
+          <tbody id="tabela-categorias"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RECEITAS -->
+    <section id="sec-receitas" class="secao">
+      <div class="form-card">
+        <h3>Nova Receita</h3>
+        <div class="form-grid">
+          <input type="date" id="r-data" />
+          <input type="text" id="r-fonte" placeholder="Fonte de renda" />
+          <input type="number" id="r-valor" placeholder="Valor" step="0.01" />
+          <input type="text" id="r-obs" placeholder="Observação" />
+        </div>
+        <button onclick="adicionarReceita()">Adicionar</button>
+      </div>
+      <div class="tabela-container">
+        <table>
+          <thead><tr><th>Data</th><th>Fonte</th><th>Valor</th><th>Observação</th><th>Ação</th></tr></thead>
+          <tbody id="tabela-receitas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GASTOS -->
+    <section id="sec-gastos" class="secao">
+      <div class="form-card">
+        <h3>Novo Gasto</h3>
+        <div class="form-grid">
+          <input type="date" id="g-data" />
+          <select id="g-categoria">
+            <option value="">Categoria</option>
+            <option>Moradia</option><option>Alimentação</option><option>Transporte</option>
+            <option>Saúde</option><option>Lazer</option><option>Beleza</option>
+            <option>Compras</option><option>Viagem</option><option>Empréstimo</option>
+            <option>Cartão</option><option>Inglês</option><option>Outros</option>
+          </select>
+          <input type="text" id="g-desc" placeholder="Descrição" />
+          <input type="number" id="g-valor" placeholder="Valor" step="0.01" />
+          <select id="g-forma">
+            <option value="">Forma de pagamento</option>
+            <option>Dinheiro</option><option>Pix</option><option>Débito</option>
+            <option>Crédito</option><option>Boleto</option>
+          </select>
+          <select id="g-tipo">
+            <option value="">Fixo / Variável</option>
+            <option>Fixo</option><option>Variável</option>
+          </select>
+        </div>
+        <button onclick="adicionarGasto()">Adicionar</button>
+      </div>
+      <div class="tabela-container">
+        <table>
+          <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Pagamento</th><th>Tipo</th><th>Ação</th></tr></thead>
+          <tbody id="tabela-gastos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CARTÃO -->
+    <section id="sec-cartao" class="secao">
+      <div class="form-card">
+        <h3>Nova Compra no Cartão</h3>
+        <div class="form-grid">
+          <input type="date" id="c-data" />
+          <input type="text" id="c-desc" placeholder="Descrição" />
+          <input type="text" id="c-parcela" placeholder="Parcela (ex: 2/6)" />
+          <input type="number" id="c-total" placeholder="Valor total" step="0.01" />
+          <input type="number" id="c-parcela-val" placeholder="Valor da parcela" step="0.01" />
+          <input type="text" id="c-venc" placeholder="Vencimento" />
+        </div>
+        <button onclick="adicionarCartao()">Adicionar</button>
+      </div>
+      <div class="tabela-container">
+        <table>
+          <thead><tr><th>Data</th><th>Descrição</th><th>Parcela</th><th>Total</th><th>Parcela</th><th>Vencimento</th><th>Ação</th></tr></thead>
+          <tbody id="tabela-cartao"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INVESTIMENTOS -->
+    <section id="sec-investimentos" class="secao">
+      <div class="form-card">
+        <h3>Novo Investimento</h3>
+        <div class="form-grid">
+          <input type="date" id="i-data" />
+          <input type="text" id="i-tipo" placeholder="Tipo (ex: CDB, Ações)" />
+          <input type="number" id="i-valor" placeholder="Valor" step="0.01" />
+          <input type="text" id="i-inst" placeholder="Instituição" />
+          <input type="text" id="i-rent" placeholder="Rentabilidade (ex: 13% a.a.)" />
+        </div>
+        <button onclick="adicionarInvestimento()">Adicionar</button>
+      </div>
+      <div class="tabela-container">
+        <table>
+          <thead><tr><th>Data</th><th>Tipo</th><th>Valor</th><th>Instituição</th><th>Rentabilidade</th><th>Ação</th></tr></thead>
+          <tbody id="tabela-investimentos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- METAS -->
+    <section id="sec-metas" class="secao">
+      <div class="form-card">
+        <h3>Nova Meta</h3>
+        <div class="form-grid">
+          <input type="text" id="m-meta" placeholder="Nome da meta" />
+          <input type="number" id="m-obj" placeholder="Valor objetivo" step="0.01" />
+          <input type="number" id="m-atual" placeholder="Valor atual" step="0.01" />
+          <input type="text" id="m-prazo" placeholder="Prazo (ex: Dez/2026)" />
+        </div>
+        <button onclick="adicionarMeta()">Adicionar</button>
+      </div>
+      <div class="tabela-container">
+        <table>
+          <thead><tr><th>Meta</th><th>Objetivo</th><th>Atual</th><th>Prazo</th><th>% Concluída</th><th>Ação</th></tr></thead>
+          <tbody id="tabela-metas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RESUMO ANUAL -->
+    <section id="sec-resumo" class="secao">
+      <div class="filtros">
+        <select id="resumo-ano">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+        </select>
+        <button onclick="carregarResumo()">Atualizar</button>
+      </div>
+      <div class="tabela-container">
+        <table>
+          <thead><tr><th>Mês</th><th>Receitas</th><th>Gastos</th><th>Investimentos</th><th>Saldo</th></tr></thead>
+          <tbody id="tabela-resumo"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

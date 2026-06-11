@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Financeiro Pessoal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+  <div class="login-box">
+    <h1>💰 Financeiro Pessoal</h1>
+    <p class="subtitulo">Controle suas finanças com facilidade</p>
+
+    <div id="msg-erro" class="alerta erro" style="display:none"></div>
+
+    <div id="form-login">
+      <h2>Entrar</h2>
+      <input type="email" id="login-email" placeholder="Email" />
+      <input type="password" id="login-senha" placeholder="Senha" />
+      <button onclick="fazerLogin()">Entrar</button>
+      <p>Não tem conta? <a href="#" onclick="alternarForms()">Cadastre-se</a></p>
+    </div>
+
+    <div id="form-registro" style="display:none">
+      <h2>Criar Conta</h2>
+      <input type="text" id="reg-nome" placeholder="Seu nome" />
+      <input type="email" id="reg-email" placeholder="Email" />
+      <input type="password" id="reg-senha" placeholder="Senha" />
+      <button onclick="fazerRegistro()">Criar Conta</button>
+      <p>Já tem conta? <a href="#" onclick="alternarForms()">Entrar</a></p>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+
+    function alternarForms() {
+      const l = document.getElementById('form-login');
+      const r = document.getElementById('form-registro');
+      l.style.display = l.style.display === 'none' ? 'block' : 'none';
+      r.style.display = r.style.display === 'none' ? 'block' : 'none';
+      document.getElementById('msg-erro').style.display = 'none';
+    }
+
+    function mostrarErro(msg) {
+      const el = document.getElementById('msg-erro');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    async function fazerLogin() {
+      const email = document.getElementById('login-email').value;
+      const senha = document.getElementById('login-senha').value;
+      const res = await fetch(`${API}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('nome', data.nome);
+        window.location.href = 'dashboard.html';
+      } else {
+        mostrarErro(data.erro);
+      }
+    }
+
+    async function fazerRegistro() {
+      const nome = document.getElementById('reg-nome').value;
+      const email = document.getElementById('reg-email').value;
+      const senha = document.getElementById('reg-senha').value;
+      const res = await fetch(`${API}/registro`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, email, senha })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        mostrarErro('Conta criada! Faça login.');
+        document.getElementById('msg-erro').className = 'alerta sucesso';
+        document.getElementById('msg-erro').style.display = 'block';
+        alternarForms();
+      } else {
+        mostrarErro(data.erro);
+      }
+    }
+  </script>
+</body>
+</html>
